@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Lampe Halo",
+    "category": "Maison",
+    "description": "Une lumière douce et chaleureuse pour vos soirées.",
+    "price_xof": 42572,
+    "image_url": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "name": "Sac Nomade",
+    "category": "Accessoires",
+    "description": "Le compagnon élégant des journées bien remplies.",
+    "price_xof": 54379,
+    "image_url": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "name": "Tasse Aube",
+    "category": "Maison",
+    "description": "Céramique artisanale, chaque pièce est unique.",
+    "price_xof": 16333,
+    "image_url": "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "name": "Carnet Atelier",
+    "category": "Papeterie",
+    "description": "Du papier de qualité pour toutes vos idées.",
+    "price_xof": 12398,
+    "image_url": "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "name": "Vase Sable",
+    "category": "Maison",
+    "description": "Des lignes épurées et une belle texture mate.",
+    "price_xof": 30108,
+    "image_url": "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "name": "Écharpe Horizon",
+    "category": "Accessoires",
+    "description": "Un tissage doux pour les saisons fraîches.",
+    "price_xof": 36012,
+    "image_url": "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=900&q=85"
+  }
+]
