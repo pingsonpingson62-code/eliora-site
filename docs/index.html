@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#f8f5ef">
   <meta name="description" content="ELIORA — une sélection d’objets élégants pour embellir le quotidien.">
   <title>ELIORA — Là où chaque objet est un bijou</title>
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/shop.css">
   <script src="assets/common.js"></script>
@@ -16,7 +19,7 @@
   <div class="announcement" role="status">✦ Bienvenue chez ELIORA · Des objets choisis pour le quotidien ✦</div>
   <header class="site-header">
     <a class="brand" href="#" aria-label="ELIORA, accueil">
-      <span class="brand-mark" aria-hidden="true">E</span>
+      <img class="brand-logo" src="assets/logo.svg" alt="">
       <span><strong>ELIORA</strong><small>Là où chaque objet est un bijou</small></span>
     </a>
     <nav aria-label="Navigation principale">
@@ -34,6 +37,10 @@
   </header>
 
   <main>
+    <section class="banner" aria-label="Bande d'annonce">
+      <div id="slides"><div class="slide on"><video class="banner-film" id="banner-video" src="assets/bande.mp4" poster="assets/bande-poster.jpg" autoplay muted loop playsinline aria-label="Bande d'annonce ELIORA"></video></div></div>
+      <button type="button" id="banner-next" hidden aria-label="Annonce suivante">›</button>
+    </section>
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">Là où chaque objet est un bijou</p>
@@ -47,7 +54,6 @@
       <div class="hero-caption"><span>Prendre le temps de choisir.</span><span>Des objets à garder et à aimer.</span></div>
     </section>
 
-    <video class="banner-film" id="banner-video" src="assets/bande.mp4" poster="assets/bande-poster.jpg" autoplay muted loop playsinline aria-label="Bande d'annonce ELIORA"></video>
 
     <section class="sponsored" id="sponsored" hidden aria-label="Publicités"><h2>Publicités de nos clients</h2><div class="ad-list" id="sponsored-list"></div></section>
 
@@ -81,15 +87,21 @@
       <article><span aria-hidden="true">♡</span><h2>Le goût des belles choses</h2><p>ELIORA rassemble des objets à utiliser, aimer et garder.</p></article>
     </section>
 
+    <section class="reviews" id="avis">
+      <p class="eyebrow">Avis de nos clients</p><h2>Ils parlent d’ELIORA</h2>
+      <div id="review-list"><p>Soyez la première personne à partager votre avis.</p></div>
+      <button class="button button-dark" type="button" data-view="avis">Donner mon avis</button>
+    </section>
+
     <section class="manifesto" id="histoire">
-      <div class="manifesto-mark" aria-hidden="true">E</div>
+      <img class="manifesto-mark" src="assets/logo.svg" alt="">
       <div><p class="eyebrow">L’esprit ELIORA</p><h2>La beauté des choses<br>bien choisies.</h2></div>
       <p>ELIORA rassemble des objets élégants et bien pensés, faits pour être utilisés, aimés et gardés. Une sélection qui préfère les belles matières et les détails justes.</p>
     </section>
   </main>
 
   <footer>
-    <a class="brand" href="#" aria-label="ELIORA, accueil"><span class="brand-mark" aria-hidden="true">E</span><span><strong>ELIORA</strong><small>Là où chaque objet est un bijou</small></span></a>
+    <a class="brand" href="#" aria-label="ELIORA, accueil"><img class="brand-logo" src="assets/logo.svg" alt=""><span><strong>ELIORA</strong><small>Là où chaque objet est un bijou</small></span></a>
     <span>Orange Money · MTN MoMo · Moov Money · Wave</span>
     <span>© ELIORA</span>
   </footer>

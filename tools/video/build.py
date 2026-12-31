@@ -5,6 +5,7 @@ from render import render
 here=pathlib.Path(__file__).parent; root=here.parent.parent
 FPS,DUR=25,68
 work=pathlib.Path(tempfile.mkdtemp())
+shutil.copy(root/'docs/assets/logo.svg',work/'logo.svg')
 products=json.loads((root/'docs/products.json').read_text())
 for i,p in enumerate(products):
     (work/f'p{i}.jpg').write_bytes(urllib.request.urlopen(p['image_url'].replace('w=900','w=1400'),timeout=30).read())

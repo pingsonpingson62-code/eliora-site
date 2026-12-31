@@ -1,12 +1,12 @@
 <!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>body{margin:0;width:1280px;height:720px;overflow:hidden;background:#f8f5ef;color:#302a28;font-family:Jost}
 .s{position:absolute;inset:0;opacity:0}.txt{position:absolute;left:110px;top:0;bottom:0;width:600px;display:flex;flex-direction:column;justify-content:center}
-.eye{text-transform:uppercase;letter-spacing:.25em;color:#a07c62;font-size:16px;margin:0}h2{font:500 62px/1.1 'Cormorant Garamond';margin:16px 0}p.d{font-size:22px;font-weight:300;line-height:1.6;color:#6d6560}
+.eye{text-transform:uppercase;letter-spacing:.25em;color:#a07c62;font-size:16px;margin:0}h2{font:600 62px/1.1 'Cormorant Garamond';margin:16px 0}p.d{font-size:22px;font-weight:400;line-height:1.6;color:#453d39}
 .ph{position:absolute;top:30px;padding:10px;border-radius:46px;background:#1c1918;box-shadow:0 30px 60px #0004}.ph img{display:block;width:320px;height:640px;object-fit:cover;object-position:top;border-radius:36px}
-.c{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#302a28;color:#fffaf2}.mark{width:130px;height:130px;border-radius:50%;background:#80614f;display:grid;place-items:center;font:italic 76px 'Cormorant Garamond'}
-h1{font:500 78px 'Cormorant Garamond';letter-spacing:.24em;margin:20px 0 0}.sl{font:italic 34px 'Cormorant Garamond';color:#e5cdb8}
-.lab{position:absolute;bottom:4px;width:340px;text-align:center;font-size:15px;letter-spacing:.2em}</style><div id="root"></div>
+.c{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#302a28;color:#fffaf2}.mark{width:130px;height:130px;border-radius:50%;background:#80614f;display:grid;place-items:center;font:italic 600 76px 'Cormorant Garamond'}
+h1{font:600 78px 'Cormorant Garamond';letter-spacing:.24em;margin:20px 0 0}.sl{font:italic 600 34px 'Cormorant Garamond';color:#e5cdb8}
+.lab{position:absolute;bottom:4px;width:340px;text-align:center;font-size:15px;letter-spacing:.2em}.mark{background:none!important;box-shadow:none!important}.txt p.d,p.d{font-size:25px!important}.li span{font-size:20px!important}.li b{font-size:31px!important}</style><div id="root"></div>
 <script>
 const steps=[
  ['Étape 1','Créez votre compte','Votre adresse Gmail et un mot de passe. Un Gmail donne droit à un seul compte.',['inscription']],
@@ -20,7 +20,7 @@ const steps=[
  ['Confort','Mode sombre','Automatique ou au choix, dans les paramètres.',['sombre']]];
 const L=4.5,I=2.5,ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},els=[];
 function add(a,b,cls,html){const d=document.createElement('div');d.className='s '+cls;d.innerHTML=html;root.appendChild(d);els.push({a,b,d})}
-const logo=`<div class="mark">E</div><h1>ELIORA</h1>`;
+const logo=`<img class="mark" src="logo.svg"><h1>ELIORA</h1>`;
 add(0,I,'c',logo+'<div class="sl">Comment ça se passe</div>');
 steps.forEach(([eye,title,text,shots],k)=>{const two=shots.length>1;
  add(I+k*L,I+(k+1)*L,'',`<div class="txt" style="width:${two?430:600}px;left:${two?70:110}px"><p class="eye">${eye}</p><h2>${title}</h2><p class="d">${text}</p></div>`+

@@ -15,12 +15,12 @@ with sync_playwright() as p:
     a=phone(); a.goto(base+'admin.html')
     a.fill('[name=email]','boutique.test@gmail.com'); a.fill('[name=password]','motdepasse-essai'); a.fill('[name=code]','code-essai'); a.click('#auth .cta'); a.wait_for_selector('#settings')
     for k,v in dict(num_orange='07 00 00 00 01',num_mtn='05 00 00 00 02',num_moov='01 00 00 00 03',num_wave='07 00 00 00 04').items(): a.fill(f'[name={k}]',v)
-    a.click('#settings .cta'); a.wait_for_selector('text=Réglages enregistrés')
+    a.click('#settings [type=submit]'); a.wait_for_selector('text=Réglages enregistrés')
     g=phone(); g.goto(base,wait_until='networkidle'); shot(g,'accueil')
     g.click('.tabbar [data-view=parametres]'); g.click('.menu [data-view="compte:register"]')
-    g.fill('[name=name]','Awa'); g.fill('[name=email]','awa.kone@gmail.com'); g.fill('[name=password]','motdepasse1'); shot(g,'inscription')
-    g.click('#auth .cta'); g.wait_for_selector('#test-code'); g.fill('[name=code]',g.inner_text('#test-code')); shot(g,'code'); g.click('#confirm .cta'); g.wait_for_selector('#logout')
-    dup=g.evaluate("async()=>{try{await api('register',{name:'Bis',email:'a.w.a.kone+2@googlemail.com',password:'motdepasse1'});return 'créé'}catch(e){return e.message}}")
+    g.fill('[name=last_name]','Koné'); g.fill('[name=first_name]','Awa'); g.fill('[name=birth]','1996-04-12'); g.dispatch_event('[name=birth]','change'); g.fill('[name=phone]','0700000000'); g.fill('[name=email]','awa.kone@gmail.com'); g.fill('[name=password]','motdepasse1'); shot(g,'inscription')
+    g.click('#auth .cta'); g.wait_for_selector('#test-code'); code=g.inner_text('#test-code'); g.evaluate("document.querySelector('#sheet-body p').textContent='Un code à 6 chiffres est envoyé à votre adresse Gmail.'"); g.fill('[name=code]',code); g.evaluate("document.querySelector('#sheet-body p').textContent='Un code à 6 chiffres est envoyé à votre adresse Gmail.'") if False else None; shot(g,'code'); g.click('#confirm .cta'); g.wait_for_selector('#logout')
+    dup=g.evaluate("async()=>{try{await api('register',{last_name:'Bis',first_name:'Bis',birth:'1990-01-01',age:36,phone:'0700000000',email:'a.w.a.kone+2@googlemail.com',password:'motdepasse1'});return 'créé'}catch(e){return e.message}}")
     print('double compte :',dup); assert 'existe déjà' in dup
     g.click('#sheet [data-close]'); g.click('.add-button >> nth=0'); g.click('.tabbar [data-view=panier]')
     g.fill('[name=address]','Cocody, Abidjan'); g.click('.operator.wave'); g.fill('[name=phone]','0700000000'); g.fill('[name=ref]','TX-CMD-001')
@@ -43,6 +43,11 @@ with sync_playwright() as p:
     for name,ua in [('ios',IOS),('android',AND)]:
         q=phone(ua); q.goto(base,wait_until='networkidle'); q.eval_on_selector('.shop-tools',"e=>e.scrollIntoView()"); q.wait_for_load_state('networkidle'); q.wait_for_timeout(1200); shot(q,name)
     q.evaluate("setTheme('dark');scrollTo(0,0)"); shot(q,'sombre')
+    g.click('#sheet [data-close]'); g.evaluate("async()=>{await api('reviews',{rating:5,text:'Essai automatique du parcours.'})}")
+    a.reload(); a.wait_for_selector('#banner'); a.set_input_files('#banner [name=media]',str(out/'accueil.jpg')); a.fill('#banner [name=title]','Annonce d’essai'); a.click('#banner .cta'); a.wait_for_selector('text=Bande d\'annonce publiée')
+    a.click('[data-review][data-ok]'); a.wait_for_selector('.badge >> text=publié')
+    a.fill('#own-ad [name=title]','Publicité boutique'); a.fill('#own-ad [name=description]','Une publicité ajoutée par la boutique.'); a.fill('#own-ad [name=price]','9000'); a.fill('#own-ad [name=contact]','0700000000'); a.set_input_files('#own-ad [name=image]',str(out/'accueil.jpg')); a.click('#own-ad .cta'); a.wait_for_selector('text=Publicité publiée')
+    k=phone(); k.goto(base,wait_until='networkidle'); k.wait_for_timeout(1000); assert k.locator('.slide').count()==2 and k.locator('.ad-card').count()==2 and k.locator('#review-list figure').count()==1
     d=b.new_page(viewport={'width':1280,'height':800}); d.on('pageerror',lambda e:errors.append(str(e))); d.goto(base,wait_until='networkidle'); shot(d,'bureau')
     b.close()
 print('erreurs JavaScript :',errors); assert not errors

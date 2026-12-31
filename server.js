@@ -1,6 +1,5 @@
 import express from "express";
 import multer from "multer";
-import nodemailer from "nodemailer";
 import sharp from "sharp";
 import { DatabaseSync } from "node:sqlite";
 import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from "node:crypto";
@@ -25,15 +24,35 @@ CREATE TABLE IF NOT EXISTS events(ad_id INTEGER, type TEXT, day TEXT, visitor TE
 const codeFile = `${DATA}/setup-code.txt`;
 if (!process.env.SETUP_CODE && !existsSync(codeFile)) writeFileSync(codeFile, randomBytes(6).toString("hex"), { mode: 0o600 });
 const SETUP_CODE = process.env.SETUP_CODE || readFileSync(codeFile, "utf8").trim();
+for (const column of ["users first_name", "users last_name", "users birth", "users phone", "pending profile"]) {
+  const [table, name] = column.split(" ");
+  if (!db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} TEXT`);
+}
+db.exec(`
+CREATE TABLE IF NOT EXISTS banners(id INTEGER PRIMARY KEY, title TEXT, subtitle TEXT, file TEXT, kind TEXT);
+CREATE TABLE IF NOT EXISTS reviews(id INTEGER PRIMARY KEY, user_id INTEGER UNIQUE, rating INTEGER, text TEXT, status TEXT DEFAULT 'en attente', created TEXT DEFAULT CURRENT_TIMESTAMP);
+`);
 const all = (sql, ...p) => db.prepare(sql).all(...p);
 const get = (sql, ...p) => db.prepare(sql).get(...p);
 const run = (sql, ...p) => db.prepare(sql).run(...p);
 
 const products = JSON.parse(readFileSync("docs/products.json", "utf8"));
 const OPERATORS = { orange: "Orange Money", mtn: "MTN MoMo", moov: "Moov Money", wave: "Wave" };
-const DEFAULTS = { num_orange: "", num_mtn: "", num_moov: "", num_wave: "", fee_7: "2000", fee_15: "3500", fee_30: "6000", gmail_user: "", gmail_pass: "" };
+const DEFAULTS = { num_orange: "", num_mtn: "", num_moov: "", num_wave: "", fee_7: "2000", fee_15: "3500", fee_30: "6000", gmail_user: "eliorashop@gmail.com", mail_url: "" };
 const setting = key => get("SELECT value FROM settings WHERE key=?", key)?.value ?? DEFAULTS[key];
-const mail = () => ({ user: process.env.GMAIL_USER || setting("gmail_user"), pass: process.env.GMAIL_APP_PASSWORD || setting("gmail_pass") });
+// Les ports SMTP sont bloqués : les e-mails partent par un script Google installé dans le Gmail de la boutique.
+const mailUrl = () => process.env.MAIL_SCRIPT_URL || setting("mail_url");
+if (!get("SELECT 1 FROM settings WHERE key='mail_secret'")) run("INSERT INTO settings VALUES('mail_secret',?)", randomBytes(16).toString("hex"));
+const mailScript = () => `function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  if (d.secret !== "${setting("mail_secret")}") return ContentService.createTextOutput("refus");
+  MailApp.sendEmail(d.to, d.subject, d.text, { name: "ELIORA" });
+  return ContentService.createTextOutput("ok");
+}`;
+async function sendMail(to, subject, text) {
+  const response = await fetch(mailUrl(), { method: "POST", body: JSON.stringify({ secret: setting("mail_secret"), to, subject, text }), signal: AbortSignal.timeout(20e3) });
+  if ((await response.text()).trim() !== "ok") throw new Error(`réponse ${response.status} du script d'envoi`);
+}
 const publicConfig = () => ({
   operators: Object.entries(OPERATORS).map(([id, name]) => ({ id, name, number: setting(`num_${id}`) })),
   fees: { 7: +setting("fee_7"), 15: +setting("fee_15"), 30: +setting("fee_30") },
@@ -86,23 +105,30 @@ function login(req, res, userId) {
 app.get("/api/me", (req, res) => res.json({ user: req.user || null, ...publicConfig(), needsSetup: !get("SELECT 1 FROM users WHERE role='admin'") }));
 
 app.post("/api/register", limit("register", 8), async (req, res) => {
-  const name = str(req.body.name, 2, 60, "Nom"), key = emailKey(req.body.email);
+  const profile = {
+    last_name: str(req.body.last_name, 2, 40, "Nom"), first_name: str(req.body.first_name, 2, 40, "Prénom"),
+    birth: str(req.body.birth, 10, 10, "Date de naissance"), phone: str(req.body.phone, 8, 20, "Numéro de téléphone"),
+  };
+  const born = new Date(`${profile.birth}T00:00:00Z`), now = new Date();
+  if (isNaN(born)) throw fail(400, "Date de naissance invalide.");
+  const age = now.getUTCFullYear() - born.getUTCFullYear() - (now.toISOString().slice(5, 10) < profile.birth.slice(5) ? 1 : 0);
+  if (age < 13 || age > 120) throw fail(400, "Il faut avoir au moins 13 ans pour créer un compte.");
+  if (+req.body.age !== age) throw fail(400, "L'âge ne correspond pas à la date de naissance.");
+  if (!/^\+?[\d\s]+$/.test(profile.phone)) throw fail(400, "Numéro de téléphone invalide.");
+  const name = `${profile.first_name} ${profile.last_name}`, key = emailKey(req.body.email);
   const email = String(req.body.email).trim().toLowerCase(), password = str(req.body.password, 8, 100, "Mot de passe");
   if (get("SELECT 1 FROM users WHERE email_key=?", key)) throw fail(409, "Un compte existe déjà avec ce Gmail. Connectez-vous.");
   const previous = get("SELECT sent FROM pending WHERE email_key=?", key);
   if (previous && Date.now() - previous.sent < 60e3) throw fail(429, "Un code vient d'être envoyé. Attendez une minute.");
-  const code = String(randomInt(100000, 1000000)), { user, pass } = mail();
-  if (user && pass) {
+  const code = String(randomInt(100000, 1000000)), sending = !!mailUrl();
+  if (sending) {
     try {
-      await nodemailer.createTransport({ service: "gmail", auth: { user, pass } }).sendMail({
-        from: `"ELIORA" <${user}>`, to: email, subject: `${code} : votre code de confirmation ELIORA`,
-        text: `Bonjour ${name},\n\nVotre code de confirmation ELIORA est : ${code}\nIl est valable 15 minutes.\n\nSi vous n'avez rien demandé, ignorez ce message.`,
-      });
-    } catch (error) { console.error("Envoi e-mail :", error.code || error.message); throw fail(502, "L'e-mail n'a pas pu être envoyé. Réessayez plus tard."); }
+      await sendMail(email, `${code} : votre code de confirmation ELIORA`, `Bonjour ${name},\n\nVotre code de confirmation ELIORA est : ${code}\nIl est valable 15 minutes.\n\nSi vous n'avez rien demandé, ignorez ce message.`);
+    } catch (error) { console.error("Envoi e-mail :", error.message); throw fail(502, "L'e-mail n'a pas pu être envoyé. Réessayez plus tard."); }
   } else if (PROD) throw fail(503, "L'envoi d'e-mails n'est pas encore configuré.");
-  run("INSERT OR REPLACE INTO pending VALUES(?,?,?,?,?,?,0,?)", key, name, email, hash(password), code, Date.now() + 15 * 60e3, Date.now());
-  // Mode essai (hors production, Gmail non configuré) : le code est affiché à l'écran.
-  res.json({ sent: !!(user && pass), testCode: user && pass ? undefined : code });
+  run("INSERT OR REPLACE INTO pending(email_key,name,email,pass,code,expires,tries,sent,profile) VALUES(?,?,?,?,?,?,0,?,?)", key, name, email, hash(password), code, Date.now() + 15 * 60e3, Date.now(), JSON.stringify(profile));
+  // Mode essai (hors production, envoi non configuré) : le code est affiché à l'écran.
+  res.json({ sent: sending, testCode: sending ? undefined : code });
 });
 
 app.post("/api/verify", limit("verify", 20), (req, res) => {
@@ -110,6 +136,8 @@ app.post("/api/verify", limit("verify", 20), (req, res) => {
   if (!p || p.expires < Date.now() || p.tries >= 5) throw fail(400, "Code expiré. Demandez-en un nouveau.");
   if (String(req.body.code).trim() !== p.code) { run("UPDATE pending SET tries=tries+1 WHERE email_key=?", key); throw fail(400, "Code incorrect."); }
   const { lastInsertRowid } = run("INSERT INTO users(name,email,email_key,pass) VALUES(?,?,?,?)", p.name, p.email, key, p.pass);
+  const profile = JSON.parse(p.profile || "{}");
+  run("UPDATE users SET first_name=?, last_name=?, birth=?, phone=? WHERE id=?", profile.first_name ?? null, profile.last_name ?? null, profile.birth ?? null, profile.phone ?? null, lastInsertRowid);
   run("DELETE FROM pending WHERE email_key=?", key);
   login(req, res, lastInsertRowid); res.json({ ok: true });
 });
@@ -169,10 +197,12 @@ app.post("/api/ads", need, limit("ads", 20), upload.single("image"), async (req,
   const text = checkText(`${title}\n${description}`), image = await checkImage(req.file.buffer);
   const refused = [...text.refused, ...image.refused];
   if (refused.length) throw fail(422, `Publicité refusée automatiquement : ${refused.join(", ")}. Ne payez pas pour ce contenu.`);
-  const pay = payment(b), file = `${randomBytes(12).toString("hex")}.jpg`;
+  const own = req.user.role === "admin";
+  const pay = own ? {} : payment(b), file = `${randomBytes(12).toString("hex")}.jpg`;
   await sharp(req.file.buffer).rotate().resize(1200, 1200, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 84 }).toFile(`${DATA}/uploads/${file}`);
   run("INSERT INTO ads(user_id,title,description,price,contact,image,days,fee,operator,phone,ref,flags) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-    req.user.id, title, description, price, contact, file, days, fee, pay.operator, pay.phone, pay.ref, [...text.flagged, ...image.flagged].join(", "));
+    req.user.id, title, description, price, contact, file, days, own ? 0 : fee, pay.operator ?? null, pay.phone ?? null, pay.ref ?? null, [...text.flagged, ...image.flagged].join(", "));
+  if (own) run("UPDATE ads SET status='approuvée', starts=?, ends=? WHERE image=?", Date.now(), Date.now() + days * 864e5, file);
   res.json({ ok: true });
 });
 
@@ -206,14 +236,16 @@ app.get("/api/admin", admin, (req, res) => res.json({
   ads: withStats(all("SELECT a.*, u.email FROM ads a JOIN users u ON u.id=a.user_id ORDER BY a.status='en attente' DESC, a.id DESC")),
   orders: all("SELECT o.*, u.email, u.name FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.status='en attente' DESC, o.id DESC"),
   clients: get("SELECT count(*) n FROM users WHERE role='client'").n,
-  settings: { ...Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, setting(k)])), gmail_pass: undefined },
-  mailReady: !!(mail().user && mail().pass),
+  settings: Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, setting(k)])),
+  mailReady: !!mailUrl(), mailScript: mailScript(),
+  banners: all("SELECT * FROM banners ORDER BY id DESC"),
+  reviews: all("SELECT r.*, u.name, u.email FROM reviews r JOIN users u ON u.id=r.user_id ORDER BY r.status='en attente' DESC, r.id DESC"),
 }));
 app.post("/api/admin/settings", admin, (req, res) => {
   for (const key of Object.keys(DEFAULTS)) {
-    if (typeof req.body[key] !== "string" || (key === "gmail_pass" && !req.body[key])) continue;
-    let value = req.body[key].trim().slice(0, 100);
-    if (key === "gmail_pass") value = value.replaceAll(" ", "");
+    if (typeof req.body[key] !== "string") continue;
+    const value = req.body[key].trim().slice(0, 300);
+    if (key === "mail_url" && value && !value.startsWith("https://script.google.com/")) throw fail(400, "Le lien doit commencer par https://script.google.com/");
     if (key.startsWith("fee_") && !(+value > 0)) throw fail(400, "Les tarifs doivent être des nombres positifs.");
     run("INSERT OR REPLACE INTO settings VALUES(?,?)", key, value);
   }
@@ -233,10 +265,44 @@ app.post("/api/admin/orders/:id", admin, (req, res) => {
   res.json({ ok: true });
 });
 
+const bigUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 40 * 1024 * 1024, files: 1 } });
+app.get("/api/banners", (req, res) => res.json(all("SELECT * FROM banners ORDER BY id DESC")));
+app.get("/api/media/:file", (req, res) => {
+  const banner = get("SELECT file FROM banners WHERE file=?", req.params.file);
+  if (!banner) throw fail(404, "Fichier introuvable.");
+  res.sendFile(banner.file, { root: `${DATA}/uploads` });
+});
+app.post("/api/admin/banners", admin, bigUpload.single("media"), async (req, res) => {
+  const title = str(req.body.title, 2, 60, "Titre"), subtitle = str(req.body.subtitle, 0, 100, "Texte");
+  if (!req.file) throw fail(400, "Ajoutez une photo ou une vidéo.");
+  const video = req.file.buffer.subarray(4, 8).toString() === "ftyp" && req.file.mimetype === "video/mp4";
+  const file = `${randomBytes(12).toString("hex")}.${video ? "mp4" : "jpg"}`;
+  if (video) writeFileSync(`${DATA}/uploads/${file}`, req.file.buffer);
+  else await sharp(req.file.buffer).rotate().resize(1920, 1080, { fit: "cover" }).jpeg({ quality: 88 }).toFile(`${DATA}/uploads/${file}`)
+    .catch(() => { throw fail(400, "Envoyez une photo ou une vidéo MP4."); });
+  run("INSERT INTO banners(title,subtitle,file,kind) VALUES(?,?,?,?)", title, subtitle, file, video ? "video" : "image");
+  res.json({ ok: true });
+});
+app.post("/api/admin/banners/:id/delete", admin, (req, res) => { run("DELETE FROM banners WHERE id=?", req.params.id); res.json({ ok: true }); });
+
+app.get("/api/reviews", (req, res) => res.json(all("SELECT r.rating, r.text, r.created, coalesce(u.first_name, u.name) name FROM reviews r JOIN users u ON u.id=r.user_id WHERE status='publié' ORDER BY r.id DESC LIMIT 30")));
+app.post("/api/reviews", need, limit("reviews", 10), (req, res) => {
+  const rating = +req.body.rating, text = str(req.body.text, 5, 300, "Commentaire");
+  if (![1, 2, 3, 4, 5].includes(rating)) throw fail(400, "Choisissez une note de 1 à 5.");
+  if (checkText(text).refused.length) throw fail(422, "Commentaire refusé : contenu interdit.");
+  run("INSERT OR REPLACE INTO reviews(user_id,rating,text) VALUES(?,?,?)", req.user.id, rating, text);
+  res.json({ ok: true });
+});
+app.post("/api/admin/reviews/:id", admin, (req, res) => {
+  if (req.body.approve) run("UPDATE reviews SET status='publié' WHERE id=?", req.params.id);
+  else run("DELETE FROM reviews WHERE id=?", req.params.id);
+  res.json({ ok: true });
+});
+
 app.use(express.static("docs"));
 app.use((error, req, res, next) => {
   const status = error.status || (error.code === "LIMIT_FILE_SIZE" ? 413 : 500);
   if (status === 500) console.error(error);
-  res.status(status).json({ error: status === 500 ? "Erreur du serveur." : error.code === "LIMIT_FILE_SIZE" ? "Photo trop lourde : 4 Mo maximum." : error.message });
+  res.status(status).json({ error: status === 500 ? "Erreur du serveur." : error.code === "LIMIT_FILE_SIZE" ? "Fichier trop lourd (photo : 4 Mo, vidéo : 40 Mo)." : error.message });
 });
 app.listen(PORT, "0.0.0.0", () => console.log(`ELIORA sur :${PORT}`));
