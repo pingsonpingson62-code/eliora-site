@@ -20,6 +20,7 @@
       <a href="#catalogue">La sélection</a>
       <a href="#engagements">Nos engagements</a>
       <a href="#histoire">Notre idée</a>
+      <a href="#video">La vidéo</a>
     </nav>
     <a class="header-link" href="#catalogue">Explorer ↗</a>
   </header>
@@ -38,14 +39,19 @@
       <div class="hero-caption"><span>Prendre le temps de choisir.</span><span>Des objets à garder et à aimer.</span></div>
     </section>
 
-    <section class="campaign-banner" aria-label="Annonce ELIORA">
-      <div>
+    <section class="showcase" aria-label="Annonce ELIORA">
+      <div class="showcase-head">
         <p class="eyebrow">À la une chez ELIORA</p>
-        <h2>Le charme des beaux objets.</h2>
-        <p>Une sélection élégante pour apporter une touche de douceur au quotidien.</p>
-        <a class="button button-light" href="#catalogue">Explorer la sélection <span aria-hidden="true">↗</span></a>
+        <h2>La qualité, jusque dans le détail.</h2>
+        <button class="showcase-pause" id="showcase-pause" type="button" aria-pressed="false">Pause</button>
       </div>
-      <div class="campaign-mark" aria-hidden="true"><span>ELIORA</span><small>Choisie avec attention</small></div>
+      <div class="showcase-window"><div class="showcase-track" id="showcase-track"></div></div>
+    </section>
+
+    <section class="film" id="video" aria-label="La boutique en vidéo">
+      <p class="eyebrow">La boutique en vidéo</p>
+      <h2>Découvrir ELIORA</h2>
+      <video controls playsinline preload="metadata" poster="assets/eliora-poster.jpg" src="assets/eliora.mp4"></video>
     </section>
 
     <p class="demo-notice">Vitrine de démonstration : les commandes, les comptes clients et les paiements ne sont pas activés.</p>
