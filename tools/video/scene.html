@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 body{margin:0;width:1280px;height:720px;overflow:hidden;background:#f8f5ef;color:#302a28;font-family:Jost,sans-serif}
 .s{position:absolute;inset:0;overflow:hidden;opacity:0}
@@ -9,15 +9,15 @@ h1,h2{font-family:'Cormorant Garamond',serif;font-weight:500;margin:0}
 h1{font-size:96px;letter-spacing:.24em;padding-left:.24em}h2{font-size:56px;line-height:1.1}
 em{color:#a07c62}
 .eye{text-transform:uppercase;letter-spacing:.28em;font-size:16px;color:#a07c62;margin:0 0 18px}
-.mark{width:150px;height:150px;border-radius:50%;background:#80614f;color:#fff;display:grid;place-items:center;font:italic 88px 'Cormorant Garamond',serif;margin-bottom:28px;box-shadow:0 0 0 12px #80614f22}
-.slogan{font:italic 500 40px 'Cormorant Garamond',serif;margin-top:8px}
+.mark{width:150px;height:150px;border-radius:50%;background:#80614f;color:#fff;display:grid;place-items:center;font:italic 600 88px 'Cormorant Garamond',serif;margin-bottom:28px;box-shadow:0 0 0 12px #80614f22}
+.slogan{font:italic 600 40px 'Cormorant Garamond',serif;margin-top:8px}
 .txt{position:absolute;left:80px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center}
-.txt p.d{font-size:21px;line-height:1.6;font-weight:300;color:#6d6560}
+.txt p.d{font-size:21px;line-height:1.6;font-weight:400;color:#453d39}
 .photo{position:absolute;right:0;top:0;width:600px;height:720px;overflow:hidden}
 .photo img{position:absolute;width:100%;height:100%;object-fit:cover}
-.tag{position:absolute;right:28px;bottom:26px;background:#fffdf9;color:#302a28;padding:10px 20px;font:500 24px 'Cormorant Garamond',serif;z-index:2}
+.tag{position:absolute;right:28px;bottom:26px;background:#fffdf9;color:#302a28;padding:10px 20px;font:600 24px 'Cormorant Garamond',serif;z-index:2}
 .li{display:flex;gap:18px;margin-top:24px;align-items:flex-start}.li i{color:#a07c62;font-style:normal;font-size:22px}
-.li b{display:block;font:600 27px 'Cormorant Garamond',serif}.li span{font-size:17px;font-weight:300;color:#6d6560}
+.li b{display:block;font:600 27px 'Cormorant Garamond',serif}.li span{font-size:17px;font-weight:400;color:#453d39}
 .dev{position:absolute;background:#1c1918;box-shadow:0 30px 60px #0004}
 .scr{overflow:hidden;position:relative;background:#f8f5ef}.scr img{position:absolute;left:0;top:0;width:100%}
 .pc{padding:14px;border-radius:16px}.pc .scr{width:720px;height:450px}
@@ -27,7 +27,7 @@ em{color:#a07c62}
 .ph:before{content:"";position:absolute;z-index:2;top:19px;left:50%;width:78px;height:23px;margin-left:-39px;background:#111;border-radius:20px}
 .title{position:absolute;top:36px;width:100%;text-align:center}
 .lab{position:absolute;text-align:center;font-size:17px;letter-spacing:.2em;text-transform:uppercase;color:#80614f}
-</style><div id="root"></div>
+.mark{background:none!important;box-shadow:none!important}.txt p.d,p.d{font-size:25px!important}.li span{font-size:20px!important}.li b{font-size:31px!important}</style><div id="root"></div>
 <script>
 const A=window.ASSETS; const P=A.products;
 const root=document.getElementById('root'), scenes=[];
@@ -40,8 +40,8 @@ function show(d,u,len){const im=[...d.querySelectorAll('.photo img')],n=im.lengt
  im.forEach((e,j)=>{const v=u-j*seg;e.style.opacity=ease(v/.6+(j==0?1:0));e.style.transform=`scale(${1.04+.45*ease((v-.6)/(seg-.4))})`});
  const p=P[im[k].dataset.i];d.querySelector('.tag').textContent=p.name+' · '+p.price}
 
-scene(0,6,'c',`<div class="mark" data-in=".2">E</div><h1 data-in=".9">ELIORA</h1><div class="slogan" data-in="1.8">Là où chaque objet est un bijou</div>`);
-scene(6,14,'',`<div class="txt"><p class="eye" data-in=".2">Notre boutique</p><h2 data-in=".5">Le quotidien<br><em>en lumière.</em></h2><p class="d" data-in="1.4">ELIORA rassemble des objets élégants et bien pensés, pour la maison, les accessoires et la papeterie. Des pièces choisies pour leur élégance, leur usage et la beauté des détails.</p></div>${photos([0,2,1])}`,(d,u)=>show(d,u,8));
+scene(0,6,'c',`<img class="mark" data-in=".2" src="logo.svg"><h1 data-in=".9">ELIORA</h1><div class="slogan" data-in="1.8">Là où chaque objet est un bijou</div>`);
+scene(6,14,'',`<div class="txt"><p class="eye" data-in=".2">Notre boutique</p><h2 data-in=".5">Le quotidien<br><em>en lumière.</em></h2><p class="d" data-in="1.4">ELIORA rassemble des objets élégants et bien pensés, pour la maison, les accessoires et la papeterie. Des pièces choisies pour leur élégance, leur usage et la beauté des détails.</p></div>${photos([0,2,5])}`,(d,u)=>show(d,u,8));
 
 const scr=(k,cls,style)=>`<div class="dev ${cls}" style="${style}"><div class="scr"><img src="${k}.jpg"></div></div>`;
 function scroll(d,u,len){d.querySelectorAll('.scr').forEach(s=>{const i=s.firstChild,max=i.offsetHeight-s.offsetHeight;i.style.transform=`translateY(${-max*.82*ease((u-1)/(len-1.4))}px)`})}
@@ -53,8 +53,8 @@ device(33,6,'Une même élégance','Ordinateur · Tablette · iPhone',`<div styl
 
 const li=(t,s,i)=>`<div class="li" data-in="${i}"><i>✦</i><div><b>${t}</b><span>${s}</span></div></div>`;
 scene(39,49,'',`<div class="txt"><p class="eye" data-in=".2">Acheter chez nous</p><h2 data-in=".4">Les avantages</h2>${li('Une sélection soignée','Des objets utiles et élégants',1.2)}${li('Des prix clairs','Chaque pièce affiche son prix en FCFA',2.6)}${li('Trouver facilement','Catégories et recherche en un geste',4)}${li('Sur tous vos écrans','Ordinateur, tablette et iPhone',5.4)}</div>${photos([4,3,5])}`,(d,u)=>show(d,u,10));
-scene(49,59,'',`<div class="txt"><p class="eye" data-in=".2">Pourquoi nous choisir ?</p><h2 data-in=".4">L’exigence du<br><em>beau détail.</em></h2>${li('Belles matières','Une sélection attentive aux détails justes',1.4)}${li('Fait pour durer dans vos envies','Des objets à utiliser, aimer et garder',3.2)}${li('La transparence','Des informations et des prix lisibles',5)}</div>${photos([1,5,0])}`,(d,u)=>show(d,u,10));
-scene(59,68,'dark c',`<div class="mark" data-in=".2">E</div><h1 data-in=".9">ELIORA</h1><div class="slogan" data-in="1.9" style="color:#e5cdb8">Là où chaque objet est un bijou</div><div data-in="3.2" style="position:absolute;bottom:30px;font-size:14px;color:#a99d94">Vitrine de démonstration · commandes en ligne non activées</div>`);
+scene(49,59,'',`<div class="txt"><p class="eye" data-in=".2">Pourquoi nous choisir ?</p><h2 data-in=".4">L’exigence du<br><em>beau détail.</em></h2>${li('Belles matières','Une sélection attentive aux détails justes',1.4)}${li('Fait pour durer dans vos envies','Des objets à utiliser, aimer et garder',3.2)}${li('La transparence','Des informations et des prix lisibles',5)}</div>${photos([4,5,0])}`,(d,u)=>show(d,u,10));
+scene(59,68,'dark c',`<img class="mark" data-in=".2" src="logo.svg"><h1 data-in=".9">ELIORA</h1><div class="slogan" data-in="1.9" style="color:#e5cdb8">Là où chaque objet est un bijou</div><div data-in="3.2" style="position:absolute;bottom:30px;font-size:14px;color:#a99d94">Orange Money · MTN MoMo · Moov Money · Wave</div>`);
 
 window.render=t=>{for(const s of scenes){const u=t-s.a,on=t>=s.a-.001&&t<s.b+.6;const last=s.b>=68;
  s.d.style.display=on?'':'none';if(!on)continue;s.d.style.opacity=s.a==0?1:ease(u/.6);reveal(s.d,u);s.fn&&s.fn(s.d,u)}};
