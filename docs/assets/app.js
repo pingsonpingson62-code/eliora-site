@@ -46,6 +46,22 @@ function renderProducts() {
     : '<p class="empty-state">Aucun objet ne correspond à cette recherche.</p>';
 }
 
+function renderShowcase() {
+  const cards = products.map(product => `
+    <figure class="showcase-card">
+      <img src="${escapeAttribute(product.image_url)}" alt="${escapeHtml(product.name)}">
+      <figcaption>${escapeHtml(product.name)}<small>${formatPrice.format(product.price_xof)} FCFA</small></figcaption>
+    </figure>`).join("");
+  // Deux copies à la suite pour que la bande tourne sans coupure.
+  document.querySelector("#showcase-track").innerHTML = `<div style="display:flex">${cards}</div><div style="display:flex" aria-hidden="true">${cards}</div>`;
+}
+
+document.querySelector("#showcase-pause").addEventListener("click", event => {
+  const paused = document.querySelector(".showcase").classList.toggle("paused");
+  event.target.textContent = paused ? "Reprendre" : "Pause";
+  event.target.setAttribute("aria-pressed", paused);
+});
+
 filterContainer.addEventListener("click", event => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
@@ -66,6 +82,7 @@ fetch("products.json")
     products = data;
     renderFilters();
     renderProducts();
+    renderShowcase();
   })
   .catch(() => {
     resultCount.textContent = "Catalogue indisponible";
