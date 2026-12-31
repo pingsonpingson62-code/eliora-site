@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>body{margin:0;width:1280px;height:720px;overflow:hidden;background:#302a28;color:#fffaf2;font-family:Jost}
+.s{position:absolute;inset:0;overflow:hidden;opacity:0}.s img{width:100%;height:100%;object-fit:cover}
+.s:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#1d1816d9)}
+.t{position:absolute;z-index:1;left:0;right:0;bottom:115px;text-align:center}.t b{display:block;font:500 68px 'Cormorant Garamond'}.t span{font-size:24px;letter-spacing:.12em;color:#e5cdb8}
+.k{position:absolute;z-index:3;top:110px;width:100%;text-align:center;font:italic 500 30px 'Cormorant Garamond';text-shadow:0 1px 12px #000}</style>
+<div class="k">ELIORA · Là où chaque objet est un bijou</div><div id="root"></div>
+<script>
+const items=[[0,'La lumière','Lampe Halo'],[2,'La délicatesse','Tasse Aube'],[4,'La matière','Vase Sable'],[3,'Le détail','Carnet Atelier'],[5,'La couleur','Écharpe Horizon']];
+const P=window.ASSETS.products, L=3, ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const els=items.map(([i,title])=>{const d=document.createElement('div');d.className='s';d.innerHTML=`<img src="p${i}.jpg"><div class="t"><b>${title}</b><span>${P[i].name} · ${P[i].price}</span></div>`;root.appendChild(d);return d});
+// La dernière image se fond dans la première : la vidéo boucle sans coupure.
+window.render=t=>els.forEach((d,k)=>{const total=L*els.length,u=((t-k*L+.6)%total+total)%total;
+  d.style.opacity=u<.6?ease(u/.6):u<L+.6?1:0;d.style.zIndex=u<.6?2:1;
+  d.querySelector('img').style.transform=`scale(${1.02+.5*ease((u-1)/2.4)})`});
+</script>
