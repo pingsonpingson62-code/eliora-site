@@ -2,11 +2,14 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f5ef">
   <meta name="description" content="ELIORA — une sélection d’objets élégants pour embellir le quotidien.">
   <title>ELIORA — Là où chaque objet est un bijou</title>
   <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/shop.css">
+  <script src="assets/common.js"></script>
+  <script src="assets/shop.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
@@ -22,7 +25,12 @@
       <a href="#histoire">Notre idée</a>
       <a href="#video">La vidéo</a>
     </nav>
-    <a class="header-link" href="#catalogue">Explorer ↗</a>
+    <div class="header-actions">
+      <button id="theme-toggle" type="button" aria-label="Mode clair ou sombre">◐</button>
+      <button type="button" data-view="creer">+ Créer</button>
+      <button type="button" data-view="panier">Panier<span class="cart-count"></span></button>
+      <button type="button" data-view="parametres">Paramètres</button>
+    </div>
   </header>
 
   <main>
@@ -39,22 +47,20 @@
       <div class="hero-caption"><span>Prendre le temps de choisir.</span><span>Des objets à garder et à aimer.</span></div>
     </section>
 
-    <section class="showcase" aria-label="Annonce ELIORA">
-      <div class="showcase-head">
-        <p class="eyebrow">À la une chez ELIORA</p>
-        <h2>La qualité, jusque dans le détail.</h2>
-        <button class="showcase-pause" id="showcase-pause" type="button" aria-pressed="false">Pause</button>
-      </div>
-      <div class="showcase-window"><div class="showcase-track" id="showcase-track"></div></div>
-    </section>
+    <video class="banner-film" id="banner-video" src="assets/bande.mp4" poster="assets/bande-poster.jpg" autoplay muted loop playsinline aria-label="Bande d'annonce ELIORA"></video>
+
+    <section class="sponsored" id="sponsored" hidden aria-label="Publicités"><h2>Publicités de nos clients</h2><div class="ad-list" id="sponsored-list"></div></section>
 
     <section class="film" id="video" aria-label="La boutique en vidéo">
       <p class="eyebrow">La boutique en vidéo</p>
       <h2>Découvrir ELIORA</h2>
+      <h3>Comment ça se passe</h3>
+      <video controls playsinline preload="none" poster="assets/demo-poster.jpg" src="assets/demo.mp4"></video>
+      <h3>Notre boutique</h3>
       <video controls playsinline preload="metadata" poster="assets/eliora-poster.jpg" src="assets/eliora.mp4"></video>
     </section>
 
-    <p class="demo-notice">Vitrine de démonstration : les commandes, les comptes clients et les paiements ne sont pas activés.</p>
+    <p class="demo-notice">Paiement par Mobile Money : la boutique vérifie chaque transaction avant de confirmer la commande.</p>
 
     <section class="catalog section-wrap" id="catalogue">
       <div class="section-heading">
@@ -71,7 +77,7 @@
 
     <section class="trust-strip" id="engagements" aria-label="Nos engagements">
       <article><span aria-hidden="true">✦</span><h2>Choix avec attention</h2><p>Une sélection d’objets utiles et élégants, présentés avec leur prix et leurs détails.</p></article>
-      <article><span aria-hidden="true">◇</span><h2>Une boutique transparente</h2><p>Les informations présentées sont celles de la vitrine ; aucune commande réelle n’est traitée ici.</p></article>
+      <article><span aria-hidden="true">◇</span><h2>Une boutique transparente</h2><p>Des prix affichés clairement et un suivi de chaque commande depuis votre compte.</p></article>
       <article><span aria-hidden="true">♡</span><h2>Le goût des belles choses</h2><p>ELIORA rassemble des objets à utiliser, aimer et garder.</p></article>
     </section>
 
@@ -84,8 +90,20 @@
 
   <footer>
     <a class="brand" href="#" aria-label="ELIORA, accueil"><span class="brand-mark" aria-hidden="true">E</span><span><strong>ELIORA</strong><small>Là où chaque objet est un bijou</small></span></a>
-    <span>Vitrine statique · Commandes non activées</span>
+    <span>Orange Money · MTN MoMo · Moov Money · Wave</span>
     <span>© ELIORA</span>
   </footer>
+  <button class="fab" type="button" data-view="creer" aria-label="Créer">+</button>
+  <nav class="tabbar" aria-label="Navigation mobile">
+    <a href="#" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Accueil</a>
+    <button type="button" data-view="creer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Créer</button>
+    <button type="button" data-view="panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg><span>Panier<b class="cart-count"></b></span></button>
+    <button type="button" data-view="parametres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg>Paramètres</button>
+  </nav>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head"><h2 id="sheet-title"></h2><button type="button" data-close>Fermer</button></div>
+    <p id="sheet-message" role="alert"></p>
+    <div id="sheet-body"></div>
+  </dialog>
 </body>
 </html>

@@ -41,7 +41,7 @@ function show(d,u,len){const im=[...d.querySelectorAll('.photo img')],n=im.lengt
  const p=P[im[k].dataset.i];d.querySelector('.tag').textContent=p.name+' · '+p.price}
 
 scene(0,6,'c',`<div class="mark" data-in=".2">E</div><h1 data-in=".9">ELIORA</h1><div class="slogan" data-in="1.8">Là où chaque objet est un bijou</div>`);
-scene(6,14,'',`<div class="txt"><p class="eye" data-in=".2">Notre boutique</p><h2 data-in=".5">Le quotidien<br><em>en lumière.</em></h2><p class="d" data-in="1.4">ELIORA rassemble des objets élégants et bien pensés, pour la maison, les accessoires et la papeterie. Des pièces choisies pour leur élégance, leur usage et la beauté des détails.</p></div>${photos([0,2,1])}`,(d,u)=>show(d,u,8));
+scene(6,14,'',`<div class="txt"><p class="eye" data-in=".2">Notre boutique</p><h2 data-in=".5">Le quotidien<br><em>en lumière.</em></h2><p class="d" data-in="1.4">ELIORA rassemble des objets élégants et bien pensés, pour la maison, les accessoires et la papeterie. Des pièces choisies pour leur élégance, leur usage et la beauté des détails.</p></div>${photos([0,2,5])}`,(d,u)=>show(d,u,8));
 
 const scr=(k,cls,style)=>`<div class="dev ${cls}" style="${style}"><div class="scr"><img src="${k}.jpg"></div></div>`;
 function scroll(d,u,len){d.querySelectorAll('.scr').forEach(s=>{const i=s.firstChild,max=i.offsetHeight-s.offsetHeight;i.style.transform=`translateY(${-max*.82*ease((u-1)/(len-1.4))}px)`})}
@@ -53,8 +53,8 @@ device(33,6,'Une même élégance','Ordinateur · Tablette · iPhone',`<div styl
 
 const li=(t,s,i)=>`<div class="li" data-in="${i}"><i>✦</i><div><b>${t}</b><span>${s}</span></div></div>`;
 scene(39,49,'',`<div class="txt"><p class="eye" data-in=".2">Acheter chez nous</p><h2 data-in=".4">Les avantages</h2>${li('Une sélection soignée','Des objets utiles et élégants',1.2)}${li('Des prix clairs','Chaque pièce affiche son prix en FCFA',2.6)}${li('Trouver facilement','Catégories et recherche en un geste',4)}${li('Sur tous vos écrans','Ordinateur, tablette et iPhone',5.4)}</div>${photos([4,3,5])}`,(d,u)=>show(d,u,10));
-scene(49,59,'',`<div class="txt"><p class="eye" data-in=".2">Pourquoi nous choisir ?</p><h2 data-in=".4">L’exigence du<br><em>beau détail.</em></h2>${li('Belles matières','Une sélection attentive aux détails justes',1.4)}${li('Fait pour durer dans vos envies','Des objets à utiliser, aimer et garder',3.2)}${li('La transparence','Des informations et des prix lisibles',5)}</div>${photos([1,5,0])}`,(d,u)=>show(d,u,10));
-scene(59,68,'dark c',`<div class="mark" data-in=".2">E</div><h1 data-in=".9">ELIORA</h1><div class="slogan" data-in="1.9" style="color:#e5cdb8">Là où chaque objet est un bijou</div><div data-in="3.2" style="position:absolute;bottom:30px;font-size:14px;color:#a99d94">Vitrine de démonstration · commandes en ligne non activées</div>`);
+scene(49,59,'',`<div class="txt"><p class="eye" data-in=".2">Pourquoi nous choisir ?</p><h2 data-in=".4">L’exigence du<br><em>beau détail.</em></h2>${li('Belles matières','Une sélection attentive aux détails justes',1.4)}${li('Fait pour durer dans vos envies','Des objets à utiliser, aimer et garder',3.2)}${li('La transparence','Des informations et des prix lisibles',5)}</div>${photos([4,5,0])}`,(d,u)=>show(d,u,10));
+scene(59,68,'dark c',`<div class="mark" data-in=".2">E</div><h1 data-in=".9">ELIORA</h1><div class="slogan" data-in="1.9" style="color:#e5cdb8">Là où chaque objet est un bijou</div><div data-in="3.2" style="position:absolute;bottom:30px;font-size:14px;color:#a99d94">Orange Money · MTN MoMo · Moov Money · Wave</div>`);
 
 window.render=t=>{for(const s of scenes){const u=t-s.a,on=t>=s.a-.001&&t<s.b+.6;const last=s.b>=68;
  s.d.style.display=on?'':'none';if(!on)continue;s.d.style.opacity=s.a==0?1:ease(u/.6);reveal(s.d,u);s.fn&&s.fn(s.d,u)}};
